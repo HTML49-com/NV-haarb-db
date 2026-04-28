@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GHER DYALNA 🫶🏻</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; background-color: #f0f0f2; }
+        
+        /* الهيدر */
+        .header { background: white; padding: 15px; text-align: center; font-weight: bold; border-bottom: 1px solid #ddd; font-size: 18px; color: #333; }
+
+        /* منطقة الميساجات */
+        #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+
+        .msg { padding: 10px 15px; border-radius: 18px; max-width: 75%; font-size: 16px; line-height: 1.4; word-wrap: break-word; position: relative; }
+        
+        /* ميساجاتي (أزرق) */
+        .me { align-self: flex-start; background: #007aff; color: white; border-bottom-right-radius: 4px; text-align: right; }
+        
+        /* ميساجاتها (رمادي) */
+        .her { align-self: flex-end; background: #e9e9eb; color: black; border-bottom-left-radius: 4px; text-align: left; }
+
+        /* منطقة الكتابة */
+        .input-area { background: white; padding: 10px; display: flex; gap: 10px; border-top: 1px solid #ddd; padding-bottom: 25px; }
+        
+        #inp { flex: 1; border: 1px solid #ddd; border-radius: 20px; padding: 10px 15px; outline: none; font-size: 16px; }
+        
+        button { background: none; border: none; font-size: 24px; color: #007aff; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="header">دياالنا بووحدنا 😂❤️</div>
+<div id="chat"></div>
+
+<div class="input-area">
+    <input type="text" id="inp" placeholder="كتب شي حاجة...">
+    <button id="btn">➤</button>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    // الإعدادات ديالك اللي جبتي
+    const firebaseConfig = {
+        apiKey: "AIzaSyA_VanX_3UPgDGj0stz1X6nPj6M1ii-0zg",
+        authDomain: "chatprv-8f96b.firebaseapp.com",
+        projectId: "chatprv-8f96b",
+        storageBucket: "chatprv-8f96b.firebasestorage.app",
+        messagingSenderId: "461189486984",
+        appId: "1:461189486984:web:6d71388ef634b12820c23d",
+        databaseURL: "https://chatprv-8f96b-default-rtdb.europe-west1.firebasedatabase.app"
+    };
+
+    // بدئ الخدمة
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const messagesRef = ref(db, "messages");
+
+    const chatDiv = document.getElementById("chat");
+    const input = document.getElementById("inp");
+    const sendBtn = document.getElementById("btn");
+
+    // معرف فريد لكل جهاز باش نعرفو شكون صيفط (Simple ID)
+    const myId = localStorage.getItem("myId") || Math.random().toString(36).substring(7);
+    localStorage.setItem("myId", myId);
+
+    // فانكشن لإرسال الميساج
+    function sendMessage() {
+        const text = input.value.trim();
+        if (text !== "") {
+            push(messagesRef, {
+                senderId: myId,
+                message: text,
+                time: Date.now()
+            });
+            input.value = "";
+        }
+    }
+
+    sendBtn.onclick = sendMessage;
+    input.onkeypress = (e) => { if(e.key === "Enter") sendMessage(); };
+
+    // استقبال الميساجات فالحين
+    onChildAdded(messagesRef, (snapshot) => {
+        const data = snapshot.val();
+        const msgDiv = document.createElement("div");
+        
+        // إلا كان senderId ديالي غيطلع أزرق، وإلا كان ديالها غيطلع رمادي
+        msgDiv.className = `msg ${data.senderId === myId ? 'me' : 'her'}`;
+        msgDiv.textContent = data.message;
+        
+        chatDiv.appendChild(msgDiv);
+        chatDiv.scrollTop = chatDiv.scrollHeight; // سكرول لتحت أوتوماتيك
+    });
+</script>
+
+</body>
+</html>
